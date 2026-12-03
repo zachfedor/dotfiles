@@ -592,6 +592,10 @@ git repo in it."
     (when (file-directory-p dir)
       (add-to-list 'treesit-extra-load-path dir))))
 
+;; Doom has no :lang toml module, so start lsp-mode's taplo client by hand
+(add-hook! '(conf-toml-mode-local-vars-hook toml-ts-mode-local-vars-hook)
+           :append #'lsp!)
+
 (use-package! mixed-pitch
   :hook (org-mode . mixed-pitch-mode)
   :config

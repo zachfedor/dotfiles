@@ -25,8 +25,8 @@ let
   # rather than via Doom's install-at-runtime setup. Add new languages here
   # and each editor will pick it up, mapped using its attrset.
   tsGrammars = [
-    "bash" "c" "clojure" "go" "gomod" "javascript" "typescript" "tsx"
-    "json" "lua" "markdown" "markdown-inline" "nix" "python" "rust"
+    "bash" "c" "clojure" "css" "go" "gomod" "html" "javascript" "typescript"
+    "tsx" "json" "lua" "markdown" "markdown-inline" "nix" "python" "rust"
     "toml" "yaml" "vim" "vimdoc"
   ];
 in {
@@ -54,6 +54,16 @@ in {
     # thin global runtime fallback for scratch use; real projects pin versions in
     # their own devShell (ADR-0004), so no pyenv/rbenv/n and no language pile here.
     python3 nodejs
+    # Global LSP fallback for files outside any devShell (scratch files, repos
+    # without a flake). A project's devShell still wins: envrc prepends it to
+    # exec-path. Kept to languages edited everywhere, not per-project stacks.
+    typescript typescript-language-server  # JS/TS (ts-ls needs tsserver)
+    vscode-langservers-extracted           # HTML, CSS, JSON, ESLint
+    pyright                                # Python, via Doom's +pyright
+    bash-language-server                   # sh/bash (lsp-mode skips zsh)
+    nil                                    # Nix
+    yaml-language-server                   # YAML
+    taplo                                  # TOML
     # Emacs vterm build infra (issue 10): Doom compiles vterm-module.so on first
     # use via cmake + libtool + a C compiler. This is global Emacs infra (the
     # in-editor terminal), NOT project tooling, so it's the one cmake exception to
@@ -117,15 +127,6 @@ in {
     # macOS it has no aarch64-darwin cache and tries to build qtwebengine from
     # source, which fails — so hestia keeps the Homebrew cask instead.
     anki
-    # Emacs built-in treesit doesn't come with grammars out of the box, it
-    # compiles them from source as requested. Build with Nix instead.
-    (pkgs.emacsPackages.treesit-grammars.with-grammars (g: with g; [
-      tree-sitter-bash  tree-sitter-c tree-sitter-clojure tree-sitter-go
-      tree-sitter-gomod  tree-sitter-javascript tree-sitter-typescript
-      tree-sitter-tsx  tree-sitter-json tree-sitter-lua tree-sitter-markdown
-      tree-sitter-nix  tree-sitter-python tree-sitter-rust tree-sitter-toml
-      tree-sitter-yaml  tree-sitter-vim
-    ]))
   ]
   # macOS-only (issue 10): NS Emacs replaces the emacs-plus brew + d12frosted tap
   # (ADR-0005); blueutil is the bluetooth CLI driven by Hammerspoon scripts.
