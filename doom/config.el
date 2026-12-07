@@ -10,7 +10,7 @@
 (setq user-full-name "Zach Fedor"
       user-mail-address "zachfedor@gmail.com")
 
-(defvar zf/fixed-font "Hack")
+(defvar zf/fixed-font "Hack Nerd Font Mono")
 (defvar zf/variable-font "Merriweather Sans")
 ;; Doom exposes five (optional) variables for controlling fonts in Doom:
 ;;
@@ -31,9 +31,9 @@
 ;; up, `M-x eval-region' to execute elisp code, and 'M-x doom/reload-font' to
 ;; refresh your font settings. If Emacs still can't find your font, it likely
 ;; wasn't installed correctly. Font issues are rarely Doom issues!
-(setq doom-font (font-spec :family zf/fixed-font :size 15)
-      doom-big-font (font-spec :family zf/fixed-font :size 24)
-      doom-variable-pitch-font (font-spec :family zf/variable-font :weight 'light :size 12))
+(setq doom-font (font-spec :family zf/fixed-font :size 16.0)
+      doom-big-font (font-spec :family zf/fixed-font :size 24.0)
+      doom-variable-pitch-font (font-spec :family zf/variable-font :weight 'light :size 13.0))
 ;; (setq doom-font (font-spec :family "FiraCode Nerd Font Mono" :style "Retina" :size 14 :weight 'semi-light)
 ;;       ;; doom-variable-pitch-font (font-spec :family "ETBembo" :size 24)
 ;;       doom-big-font (font-spec :family "FiraCode Nerd Font Mono" :style "Retina" :size 24 :weight 'semi-light))
@@ -92,7 +92,7 @@
 (load (expand-file-name "themes/base16-dotfiles-colors.el" doom-user-dir) nil 'nomessage)
 (setq doom-theme 'base16-dotfiles
       doom-font-increment 1)
-(setq line-spacing 0.3)
+(setq line-spacing 0.12)
 (setq-default line-spacing line-spacing)
 (setq-default header-line-format " ")
 
