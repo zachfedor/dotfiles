@@ -455,8 +455,6 @@ the bucket first (find/search below span all buckets at once)."
   ;; Prompt to add a new project when opening files in unknown directories
   (setq projectile-auto-discover t)
   ;; Open magit status buffer after switching to a new project
-  ;; TODO: doom uses some other hack which includes opening/switching to workspace, then doom-project-find-file
-  ;; projectile-switch-project-action #'magit-status
   (setq +workspaces-switch-project-function #'magit-status)
   ;; Use a separate uniquely named buffer for each project, rather than *compilation*
   (setq projectile-per-project-compilation-buffer t)
@@ -469,6 +467,9 @@ the bucket first (find/search below span all buckets at once)."
   (unless (member "~/.dotfiles" projectile-known-projects)
     (projectile-add-known-project "~/.dotfiles")
     (projectile-discover-projects-in-search-path)))
+
+;; Enable envrc mode when opening new magit-status buffer via switch-project (see above)
+(add-hook 'doom-first-buffer-hook #'envrc-global-mode)
 
 (defun zf/new-project (input &optional dir-name)
   "Create a new project from INPUT.
