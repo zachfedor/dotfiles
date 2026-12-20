@@ -61,7 +61,7 @@ in {
     vscode-langservers-extracted           # HTML, CSS, JSON, ESLint
     pyright                                # Python, via Doom's +pyright
     bash-language-server                   # sh/bash (lsp-mode skips zsh)
-    nil                                    # Nix
+    nil nixfmt                             # Nix
     yaml-language-server                   # YAML
     taplo                                  # TOML
     # Emacs vterm build infra (issue 10): Doom compiles vterm-module.so on first
