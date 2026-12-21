@@ -79,12 +79,12 @@
     # emacs-plus@30`.
     taps = [ ];
     brews = [
-      "zork"            # no nixpkgs package
+      "zork" # no nixpkgs package
     ];
     casks = [
       # essentials
       "firefox"
-      "brave-browser"   # OSS chromium for testing (cut chrome/edge/opera/opera-gx)
+      "brave-browser" # OSS chromium for testing (cut chrome/edge/opera/opera-gx)
       "1password"
       "slack"
       "discord"
@@ -96,7 +96,7 @@
       # media / learning
       "vlc"
       "calibre"
-      "anki"            # nixpkgs anki drags in qtwebengine (no darwin cache) — cask instead
+      "anki" # nixpkgs anki drags in qtwebengine (no darwin cache) — cask instead
       "obs"
       "transmission"
       "sabnzbd"

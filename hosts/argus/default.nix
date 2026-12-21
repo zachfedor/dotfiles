@@ -16,7 +16,13 @@
 # On a 1GB Pi, prefer building on hestia/athena + pushing the closure over
 # nixos-rebuild-on-device.
 
-{ config, pkgs, lib, modulesPath, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  modulesPath,
+  ...
+}:
 
 {
   imports = [
@@ -26,7 +32,7 @@
     # the filesystem/boot setup.
     "${modulesPath}/installer/sd-card/sd-image-aarch64.nix"
   ];
-  
+
   networking.hostName = "argus";
 
   # Redistributable firmware for the Pi's onboard NIC/wifi/bt (bcm/smsc blobs).
@@ -37,14 +43,19 @@
   # (predictable naming gives Pi USB NICs unstable enuXuY names). VERIFY on first
   # boot with `ip link`; if the wired iface isn't eth0, fix the name here.
   networking.usePredictableInterfaceNames = false;
-  networking.interfaces.eth0.ipv4.addresses = [{
-    address = "192.168.1.2";
-    prefixLength = 24;
-  }];
+  networking.interfaces.eth0.ipv4.addresses = [
+    {
+      address = "192.168.1.2";
+      prefixLength = 24;
+    }
+  ];
   networking.defaultGateway = "192.168.1.1";
   # The Pi's OWN resolver = public upstreams, NOT its own AdGuard — avoids a
   # chicken-and-egg where AdGuard being down kills DNS for its own updates.
-  networking.nameservers = [ "1.1.1.1" "9.9.9.9" ];
+  networking.nameservers = [
+    "1.1.1.1"
+    "9.9.9.9"
+  ];
 
   # --- DNS ad-block: AdGuard Home (ADR-0008). First boot: finish setup at
   # http://argus:3000 (create admin user, bind DNS to :53, add blocklists).
@@ -64,9 +75,12 @@
 
   # Reach AdGuard from the LAN and from tailnet peers.
   networking.firewall = {
-    allowedTCPPorts = [ 53 80 ];   # 53 = DNS, 80 = AdGuard web UI
-    allowedUDPPorts = [ 53 ];      # DNS (primary transport)
-    trustedInterfaces = [ "tailscale0" ];  # let tailnet devices use argus for DNS
+    allowedTCPPorts = [
+      53
+      80
+    ]; # 53 = DNS, 80 = AdGuard web UI
+    allowedUDPPorts = [ 53 ]; # DNS (primary transport)
+    trustedInterfaces = [ "tailscale0" ]; # let tailnet devices use argus for DNS
   };
 
   # --- Tailscale: always-on tailnet node. `sudo tailscale up` once after install.
@@ -185,8 +199,14 @@
     };
   };
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  nix.settings.trusted-users = [ "root" "zach" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+  nix.settings.trusted-users = [
+    "root"
+    "zach"
+  ];
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
 
@@ -204,8 +224,7 @@
     # under non-interactive `ssh argus wake-athena` (LAN, tailnet, or an iOS
     # Shortcut). MAC is athena's enp4s0, hardware-bound so hardcoding is fine.
     wakeonlan
-    (writeShellScriptBin "wake-athena"
-      "exec ${wakeonlan}/bin/wakeonlan 24:4b:fe:00:1d:5a")
+    (writeShellScriptBin "wake-athena" "exec ${wakeonlan}/bin/wakeonlan 24:4b:fe:00:1d:5a")
   ];
 
   # First-install release baseline; leave pinned once installed.

@@ -14,7 +14,12 @@
 #     so the Emacs GUI (no DOOMDIR) and CLI (DOOMDIR) never diverge between
 #     rebuilds (see ADR-0002 / issue 01).
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   # Derive from the HM-managed home dir so this is correct on both macOS
@@ -25,117 +30,181 @@ let
   # rather than via Doom's install-at-runtime setup. Add new languages here
   # and each editor will pick it up, mapped using its attrset.
   tsGrammars = [
-    "bash" "c" "clojure" "css" "go" "gomod" "html" "javascript" "typescript"
-    "tsx" "json" "lua" "markdown" "markdown-inline" "nix" "python" "rust"
-    "toml" "yaml" "vim" "vimdoc"
+    "bash"
+    "c"
+    "clojure"
+    "css"
+    "go"
+    "gomod"
+    "html"
+    "javascript"
+    "typescript"
+    "tsx"
+    "json"
+    "lua"
+    "markdown"
+    "markdown-inline"
+    "nix"
+    "python"
+    "rust"
+    "toml"
+    "yaml"
+    "vim"
+    "vimdoc"
   ];
-in {
+in
+{
   home.stateVersion = "25.05";
 
   # --- CLI packages (issue 04d; migrated from install.sh FORMULAS, curated) ---
   # As each tool lands here it is removed from install.sh AND `brew uninstall`'d,
   # so the nix copy isn't shadowed on PATH (see brew-to-nix migration rule).
-  home.packages = with pkgs; [
-    # dev core
-    git coreutils gnutar fd ripgrep silver-searcher tree tree-sitter
-    editorconfig-core-c htop openssl pandoc p7zip
-    # tree-sitter grammars
-    (emacsPackages.treesit-grammars.with-grammars
-      (g: map (n: g."tree-sitter-${n}") (lib.subtractLists [ "vimdoc" ] tsGrammars)))
-    # shell tooling
-    shellcheck shfmt
-    # global dev CLIs (issue 10 audit). Per-project toolchains live in devShells
-    # (ADR-0004), NOT here — this is only the cross-project, invoke-anywhere set.
-    gh jq flyctl wget ngrok
-    # AI coding agent — the roadmap tooling used across this repo. Cross-platform;
-    # unfree like ngrok above, so it rides the same allowUnfree the shared home.nix
-    # already relies on. Replaces the ad-hoc `nix-shell -p claude-code` invocation.
-    claude-code
-    # thin global runtime fallback for scratch use; real projects pin versions in
-    # their own devShell (ADR-0004), so no pyenv/rbenv/n and no language pile here.
-    python3 nodejs
-    # Global LSP fallback for files outside any devShell (scratch files, repos
-    # without a flake). A project's devShell still wins: envrc prepends it to
-    # exec-path. Kept to languages edited everywhere, not per-project stacks.
-    typescript typescript-language-server  # JS/TS (ts-ls needs tsserver)
-    vscode-langservers-extracted           # HTML, CSS, JSON, ESLint
-    pyright                                # Python, via Doom's +pyright
-    bash-language-server                   # sh/bash (lsp-mode skips zsh)
-    nil nixfmt                             # Nix
-    yaml-language-server                   # YAML
-    taplo                                  # TOML
-    # Emacs vterm build infra (issue 10): Doom compiles vterm-module.so on first
-    # use via cmake + libtool + a C compiler. This is global Emacs infra (the
-    # in-editor terminal), NOT project tooling, so it's the one cmake exception to
-    # the devShell rule (ADR-0004). Cross-platform: vterm builds on both OSes.
-    cmake libtool
-    # secrets / containers / misc utilities (issue 10). docker-compose is a pure
-    # client; the docker CLI client is added per-OS below (mac via colima, athena
-    # via virtualisation.docker — neither wants the full insecure `docker` engine
-    # package here).
-    # aspell MUST ship with dictionaries: Doom's :checkers spell uses spell-fu,
-    # which builds its wordlist ONLY from aspell — bare `aspell` (no dict) flags
-    # every word as misspelled. aspellWithDicts is the single, cross-platform
-    # (darwin + nixos) source of truth for the dictionary list on all hosts.
-    _1password-cli docker-compose ncdu (aspellWithDicts (dicts: with dicts; [ en en-computers ])) tmux
-    # NOTE: zimfw (zsh framework) is NOT listed here — it ships only zimfw.zsh
-    # (no binary), pulled into the closure by the ZIM_FW_INIT fragment below.
-    # Migrated off brew → nixpkgs on both OSes (issue 05a); the passthrough zshrc
-    # no longer sources it from /opt/homebrew (mac) or linuxbrew (NixOS, absent).
-    # NOTE: clojure/clojure-lsp/leiningen removed (issue 10) — Clojure is now a
-    # per-project devShell toolchain (ADR-0004), not a global install.
-    # misc
-    lua ffmpeg gifsicle html-tidy
-    # for fun
-    nethack
-    # NOTE: zork has no nixpkgs package — stays a brew formula (4e homebrew module).
+  home.packages =
+    with pkgs;
+    [
+      # dev core
+      git
+      coreutils
+      gnutar
+      fd
+      ripgrep
+      silver-searcher
+      tree
+      tree-sitter
+      editorconfig-core-c
+      htop
+      openssl
+      pandoc
+      p7zip
+      # tree-sitter grammars
+      (emacsPackages.treesit-grammars.with-grammars (
+        g: map (n: g."tree-sitter-${n}") (lib.subtractLists [ "vimdoc" ] tsGrammars)
+      ))
+      # shell tooling
+      shellcheck
+      shfmt
+      # global dev CLIs (issue 10 audit). Per-project toolchains live in devShells
+      # (ADR-0004), NOT here — this is only the cross-project, invoke-anywhere set.
+      gh
+      jq
+      flyctl
+      wget
+      ngrok
+      # AI coding agent — the roadmap tooling used across this repo. Cross-platform;
+      # unfree like ngrok above, so it rides the same allowUnfree the shared home.nix
+      # already relies on. Replaces the ad-hoc `nix-shell -p claude-code` invocation.
+      claude-code
+      # thin global runtime fallback for scratch use; real projects pin versions in
+      # their own devShell (ADR-0004), so no pyenv/rbenv/n and no language pile here.
+      python3
+      nodejs
+      # Global LSP fallback for files outside any devShell (scratch files, repos
+      # without a flake). A project's devShell still wins: envrc prepends it to
+      # exec-path. Kept to languages edited everywhere, not per-project stacks.
+      typescript
+      typescript-language-server # JS/TS (ts-ls needs tsserver)
+      vscode-langservers-extracted # HTML, CSS, JSON, ESLint
+      pyright # Python, via Doom's +pyright
+      bash-language-server # sh/bash (lsp-mode skips zsh)
+      nil
+      nixfmt # Nix
+      yaml-language-server # YAML
+      taplo # TOML
+      # Emacs vterm build infra (issue 10): Doom compiles vterm-module.so on first
+      # use via cmake + libtool + a C compiler. This is global Emacs infra (the
+      # in-editor terminal), NOT project tooling, so it's the one cmake exception to
+      # the devShell rule (ADR-0004). Cross-platform: vterm builds on both OSes.
+      cmake
+      libtool
+      # secrets / containers / misc utilities (issue 10). docker-compose is a pure
+      # client; the docker CLI client is added per-OS below (mac via colima, athena
+      # via virtualisation.docker — neither wants the full insecure `docker` engine
+      # package here).
+      # aspell MUST ship with dictionaries: Doom's :checkers spell uses spell-fu,
+      # which builds its wordlist ONLY from aspell — bare `aspell` (no dict) flags
+      # every word as misspelled. aspellWithDicts is the single, cross-platform
+      # (darwin + nixos) source of truth for the dictionary list on all hosts.
+      _1password-cli
+      docker-compose
+      ncdu
+      (aspellWithDicts (
+        dicts: with dicts; [
+          en
+          en-computers
+        ]
+      ))
+      tmux
+      # NOTE: zimfw (zsh framework) is NOT listed here — it ships only zimfw.zsh
+      # (no binary), pulled into the closure by the ZIM_FW_INIT fragment below.
+      # Migrated off brew → nixpkgs on both OSes (issue 05a); the passthrough zshrc
+      # no longer sources it from /opt/homebrew (mac) or linuxbrew (NixOS, absent).
+      # NOTE: clojure/clojure-lsp/leiningen removed (issue 10) — Clojure is now a
+      # per-project devShell toolchain (ADR-0004), not a global install.
+      # misc
+      lua
+      ffmpeg
+      gifsicle
+      html-tidy
+      # for fun
+      nethack
+      # NOTE: zork has no nixpkgs package — stays a brew formula (4e homebrew module).
 
-    # terminal (binary; config is passthrough alacritty/). Cross-platform via nix.
-    alacritty
+      # terminal (binary; config is passthrough alacritty/). Cross-platform via nix.
+      alacritty
 
-    # fonts (issue 04e) — cross-platform via nix (macOS ~/Library/Fonts, NixOS
-    # fontconfig). Nerd Fonts for editor/terminal glyphs + web-dev typefaces.
-    nerd-fonts.fira-code
-    nerd-fonts.hack
-    nerd-fonts.symbols-only
-    fira-code fira-sans fira-mono
-    source-code-pro source-sans-pro source-serif-pro
-    inconsolata lato lora
-    merriweather merriweather-sans
-    roboto vt323
-  ]
-  # Linux-only Doom/Emacs deps (issue 05d). macOS satisfies these natively
-  # (system python; no X11 tools checked), so they're scoped to NixOS to keep
-  # hestia untouched.
-  #   - emacs30-pgtk: pure-GTK Emacs, right under Wayland/GNOME (mac keeps the
-  #     emacs-plus@30 brew, issue 01). Doom itself stays hand-managed on both.
-  #   - python3: `:lang python` module hard dep (doom doctor error).
-  #   - xclip/xdotool/xwininfo: X11 clipboard/window tools a Doom module needs
-  #     (doom doctor error). NOTE: these are X11; under Wayland they work only
-  #     for XWayland. True Wayland clipboard would also want wl-clipboard —
-  #     deferred (revisit with the Wayland/ricing work, #08).
-  ++ lib.optionals pkgs.stdenv.isLinux [
-    emacs30-pgtk
-    # python3/nodejs are shared above now (issue 10 global fallback).
-    xclip xdotool xwininfo
-    # anki: nixpkgs only on Linux (qtwebengine is cached for x86_64-linux). On
-    # macOS it has no aarch64-darwin cache and tries to build qtwebengine from
-    # source, which fails — so hestia keeps the Homebrew cask instead.
-    anki
-  ]
-  # macOS-only (issue 10): NS Emacs replaces the emacs-plus brew + d12frosted tap
-  # (ADR-0005); blueutil is the bluetooth CLI driven by Hammerspoon scripts.
-  ++ lib.optionals pkgs.stdenv.isDarwin [
-    emacs30
-    blueutil
-    # pngpaste: clipboard→PNG for Doom org-download-clipboard (org image paste).
-    pngpaste
-    # colima: headless Linux VM backing the `docker` CLI on macOS (ADR-0006).
-    # `colima start` once; athena uses native virtualisation.docker instead.
-    # docker-client = the CLI only (no engine); colima provides the engine.
-    colima
-    docker-client
-  ];
+      # fonts (issue 04e) — cross-platform via nix (macOS ~/Library/Fonts, NixOS
+      # fontconfig). Nerd Fonts for editor/terminal glyphs + web-dev typefaces.
+      nerd-fonts.fira-code
+      nerd-fonts.hack
+      nerd-fonts.symbols-only
+      fira-code
+      fira-sans
+      fira-mono
+      source-code-pro
+      source-sans-pro
+      source-serif-pro
+      inconsolata
+      lato
+      lora
+      merriweather
+      merriweather-sans
+      roboto
+      vt323
+    ]
+    # Linux-only Doom/Emacs deps (issue 05d). macOS satisfies these natively
+    # (system python; no X11 tools checked), so they're scoped to NixOS to keep
+    # hestia untouched.
+    #   - emacs30-pgtk: pure-GTK Emacs, right under Wayland/GNOME (mac keeps the
+    #     emacs-plus@30 brew, issue 01). Doom itself stays hand-managed on both.
+    #   - python3: `:lang python` module hard dep (doom doctor error).
+    #   - xclip/xdotool/xwininfo: X11 clipboard/window tools a Doom module needs
+    #     (doom doctor error). NOTE: these are X11; under Wayland they work only
+    #     for XWayland. True Wayland clipboard would also want wl-clipboard —
+    #     deferred (revisit with the Wayland/ricing work, #08).
+    ++ lib.optionals pkgs.stdenv.isLinux [
+      emacs30-pgtk
+      # python3/nodejs are shared above now (issue 10 global fallback).
+      xclip
+      xdotool
+      xwininfo
+      # anki: nixpkgs only on Linux (qtwebengine is cached for x86_64-linux). On
+      # macOS it has no aarch64-darwin cache and tries to build qtwebengine from
+      # source, which fails — so hestia keeps the Homebrew cask instead.
+      anki
+    ]
+    # macOS-only (issue 10): NS Emacs replaces the emacs-plus brew + d12frosted tap
+    # (ADR-0005); blueutil is the bluetooth CLI driven by Hammerspoon scripts.
+    ++ lib.optionals pkgs.stdenv.isDarwin [
+      emacs30
+      blueutil
+      # pngpaste: clipboard→PNG for Doom org-download-clipboard (org image paste).
+      pngpaste
+      # colima: headless Linux VM backing the `docker` CLI on macOS (ADR-0006).
+      # `colima start` once; athena uses native virtualisation.docker instead.
+      # docker-client = the CLI only (no engine); colima provides the engine.
+      colima
+      docker-client
+    ];
 
   # Make HM-installed fonts (nerd-fonts + typefaces above) discoverable by apps.
   # Required on NixOS; macOS font handling is native, so scope to Linux. (05c)
@@ -167,8 +236,8 @@ in {
     overrideFolders = true;
     settings = {
       devices = {
-        hestia.id    = "4KBA7WY-JFGPY2O-ELGHP34-W5C7QCA-YZ2VAHH-N6NNTAV-7ZFSMF2-ITGFSA3";
-        athena.id    = "AHKWQII-DUBS7FB-OZ5W6H6-IFUZEMA-QBLES57-UVSMK7N-HRUHPQO-2B544AQ";
+        hestia.id = "4KBA7WY-JFGPY2O-ELGHP34-W5C7QCA-YZ2VAHH-N6NNTAV-7ZFSMF2-ITGFSA3";
+        athena.id = "AHKWQII-DUBS7FB-OZ5W6H6-IFUZEMA-QBLES57-UVSMK7N-HRUHPQO-2B544AQ";
         mnemosyne.id = "ZHAZDXG-6Z6MUBF-VN2LX76-ETQS56G-VYGKZMJ-ULIDTLN-3LYXUQH-5KFWUQO";
       };
       # All five folders share among the three Syncthing peers (the local device
@@ -178,11 +247,23 @@ in {
       # WebDAV (6f) — archive is simply not exposed there.
       folders =
         lib.genAttrs
-          [ "gtd" "projects" "areas" "resources" "archive" "books" "games" ]
+          [
+            "gtd"
+            "projects"
+            "areas"
+            "resources"
+            "archive"
+            "books"
+            "games"
+          ]
           (name: {
             id = name;
             path = "${config.home.homeDirectory}/${name}";
-            devices = [ "hestia" "athena" "mnemosyne" ];
+            devices = [
+              "hestia"
+              "athena"
+              "mnemosyne"
+            ];
           });
     };
   };
@@ -239,7 +320,9 @@ in {
           })
         '';
       }
-      { plugin = telescope-nvim; type = "lua";
+      {
+        plugin = telescope-nvim;
+        type = "lua";
         config = ''
           local t = require('telescope.builtin')
           vim.keymap.set('n', '<leader>ff', t.find_files, { desc = 'Find files' })
@@ -247,19 +330,43 @@ in {
           vim.keymap.set('n', '<leader>fb', t.buffers,    { desc = 'Buffers' })
         '';
       }
-      { plugin = nvim-tree-lua; type = "lua";
+      {
+        plugin = nvim-tree-lua;
+        type = "lua";
         config = ''
           require('nvim-tree').setup()
           vim.keymap.set('n', '<leader>op', '<cmd>NvimTreeToggle<cr>', { desc = 'Project tree' })
         '';
       }
-      { plugin = lualine-nvim; type = "lua"; config = "require('lualine').setup({ options = { theme = 'auto' } })"; }
-      { plugin = which-key-nvim; type = "lua"; config = "require('which-key').setup()"; }
-      { plugin = todo-comments-nvim; type = "lua"; config = "require('todo-comments').setup()"; }
-      { plugin = gitsigns-nvim; type = "lua"; config = "require('gitsigns').setup()"; }
+      {
+        plugin = lualine-nvim;
+        type = "lua";
+        config = "require('lualine').setup({ options = { theme = 'auto' } })";
+      }
+      {
+        plugin = which-key-nvim;
+        type = "lua";
+        config = "require('which-key').setup()";
+      }
+      {
+        plugin = todo-comments-nvim;
+        type = "lua";
+        config = "require('todo-comments').setup()";
+      }
+      {
+        plugin = gitsigns-nvim;
+        type = "lua";
+        config = "require('gitsigns').setup()";
+      }
       # completion (cmp ≈ corfu)
-      cmp-nvim-lsp cmp-buffer cmp-path luasnip cmp_luasnip
-      { plugin = nvim-cmp; type = "lua";
+      cmp-nvim-lsp
+      cmp-buffer
+      cmp-path
+      luasnip
+      cmp_luasnip
+      {
+        plugin = nvim-cmp;
+        type = "lua";
         config = ''
           local cmp = require('cmp')
           cmp.setup({
@@ -407,12 +514,11 @@ in {
   # here beyond bootstrapping the default on a fresh host.
   # Only on a genuinely fresh host (no state file yet) — must NOT re-run this
   # on every rebuild, or it stomps whatever family/variant is actually active.
-  home.activation.themeDefault =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      if [[ ! -f "$HOME/.local/state/theme/current" ]]; then
-        $DRY_RUN_CMD ${pkgs.python3}/bin/python3 ${dotfiles}/scripts/theme-switch onedark
-      fi
-    '';
+  home.activation.themeDefault = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [[ ! -f "$HOME/.local/state/theme/current" ]]; then
+      $DRY_RUN_CMD ${pkgs.python3}/bin/python3 ${dotfiles}/scripts/theme-switch onedark
+    fi
+  '';
 
   # --- alacritty (XDG) ---
   # File-level (not directory-level) passthrough: theme-switch writes
@@ -429,15 +535,13 @@ in {
   # leaving the shell with broken capabilities (garbled redraw / autosuggest).
   # Compiling to ~/.terminfo removes the launch-order dependency. Vendored source
   # in alacritty/alacritty.info so this is self-contained + reproducible.
-  home.activation.alacrittyTerminfo =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD ${pkgs.ncurses}/bin/tic -x -o "$HOME/.terminfo" \
-        ${./alacritty/alacritty.info}
-    '';
+  home.activation.alacrittyTerminfo = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${pkgs.ncurses}/bin/tic -x -o "$HOME/.terminfo" \
+      ${./alacritty/alacritty.info}
+  '';
 
   # --- hammerspoon (macOS-only app; NixOS window mgmt → future hyprland issue) ---
-  home.file.".hammerspoon" =
-    lib.mkIf pkgs.stdenv.isDarwin { source = ./hammerspoon; };
+  home.file.".hammerspoon" = lib.mkIf pkgs.stdenv.isDarwin { source = ./hammerspoon; };
 
   # --- pi coding agent: local-model catalog (issue 17) ---
   # Declares the Ollama provider + local model roster (qwen3/llama3.1/qwen2.5-coder)
@@ -449,8 +553,7 @@ in {
   # (see hosts/athena); argus is the only other Linux host and never runs Pi, so the
   # file is inert there. The Gondolin extension install stays imperative
   # (scripts/install-gondolin) — nix can't own that writable npm tree.
-  home.file.".pi/agent/models.json" =
-    lib.mkIf pkgs.stdenv.isLinux { source = ./pi/models.json; };
+  home.file.".pi/agent/models.json" = lib.mkIf pkgs.stdenv.isLinux { source = ./pi/models.json; };
 
   # --- doom: emacs install symlink + private config (both out-of-store) ---
   # ~/.emacs.d → the hand-cloned doomemacs install. Doom itself stays imperative
@@ -463,6 +566,5 @@ in {
 
   # ~/.config/doom → private config in this repo, out-of-store so the Emacs GUI
   # (no DOOMDIR) and CLI (DOOMDIR) never diverge between rebuilds (issue 01).
-  xdg.configFile."doom".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/doom";
+  xdg.configFile."doom".source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/doom";
 }

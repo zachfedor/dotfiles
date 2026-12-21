@@ -5,10 +5,10 @@
 { config, pkgs, ... }:
 
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
+  ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
@@ -40,7 +40,10 @@
   networking.networkmanager.connectionConfig."ethernet.wake-on-lan" = 64;
 
   # Enable Nix Flakes
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   # aarch64 emulation (issue 13 slice 2): lets athena (x86_64) build argus's
   # aarch64-linux SD image + future nixos-rebuilds, since the 1GB Pi can't build
@@ -123,7 +126,14 @@
     description = "Zach Fedor";
     # "kvm": /dev/kvm access for Gondolin's QEMU micro-VM (issue 17). NixOS
     # predefines the group + udev rule; membership is what grants the device.
-    extraGroups = [ "networkmanager" "wheel" "audio" "video" "docker" "kvm" ];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "audio"
+      "video"
+      "docker"
+      "kvm"
+    ];
     # zsh is the login shell; the zsh/zim *config* comes from home-manager
     # (shared home.nix passthrough). programs.zsh.enable below registers it in
     # /etc/shells so it's a valid login shell. (issue 05c)
@@ -134,7 +144,7 @@
       ];
     };
     packages = with pkgs; [
-    #  thunderbird
+      #  thunderbird
     ];
   };
 
