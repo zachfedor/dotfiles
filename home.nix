@@ -187,6 +187,24 @@ in {
     };
   };
 
+  # --- Weekly Homebrew update check (see `scripts/brew-check`)
+  # Leaves a ~/.cache/brew-reminder file when installed packages have newer
+  # versions and zshrc prints it, if it exists.
+  launchd.agents.brew-check = lib.mkIf pkgs.stdenv.isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [ "${dotfiles}/scripts/brew-check" ];
+      # Mondays at 09:00
+      StartCalendarInterval = [
+        {
+          Weekday = 1;
+          Hour = 9;
+          Minute = 0;
+        }
+      ];
+    };
+  };
+
   # --- neovim (backup editor; Emacs/Doom is primary, see issue 04b) ---
   # Native module (config-as-nix) by choice. Mirrors the Doom workflow's TOOLS
   # rather than its config: evil is native to (neo)vim, SPC leader, nord theme,

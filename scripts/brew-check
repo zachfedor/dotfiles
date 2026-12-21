@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#
+# brew-check: weekly check for newer versions of Homebrew installed packages
+#
+# Runs `brew update` to update itself and learn about new releases from
+# its new package list without upgrading them. Then writes a reminder file if
+# anything is outdated, or removes it when everything is current.
+# Exits silently on hosts without Homebrew.
+
+reminder=${BREW_CHECK_FILE:-$HOME/.cache/brew-reminder}
+
+brew=$(command -v brew || ls /opt/homebrew/bin/brew /usr/local/bin/brew \
+  /home/linuxbrew/.linuxbrew/bin/brew 2>/dev/null | head -n1)
+[[ -x $brew ]] || exit 0
+
+# Offline, or failed fetch: keep existing any reminder and retry next week
+"$brew" update --quiet >/dev/null 2>&1 || exit 1
+
+outdated=$(HOMEBREW_NO_AUTO_UPDATE=1 "$brew" outdated --quiet 2>/dev/null)
+
+if [[ -z $outdated ]]; then
+  rm -f "$reminder"
+else
+  mkdir -p "${reminder%/*}"
+  {
+    echo "brew: $(wc -l <<<"$outdated" | tr -d ' ') outdated: $(paste -sd ' ' - <<<"$outdated")"
+    echo "→ run: brew upgrade && rm $reminder"
+  } > "$reminder"
+fi
+  

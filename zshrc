@@ -120,3 +120,8 @@ setopt INTERACTIVE_COMMENTS
 # Fish-like shell autosuggestion performance tweak
 ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 
+#
+# HOMEBREW
+# --------
+# Print reminder from weekly check for package updates, if it exists
+[[ -f ~/.cache/brew-reminder ]] && cat ~/.cache/brew-reminder
